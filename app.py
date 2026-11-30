@@ -62,6 +62,14 @@ def estilizar_columna_prioridad(df, columna="Nivel de prioridad"):
     )
 
 def mostrar_tabla_baches(df, aplicar_semaforo=False):
+    df_prep = df.copy()
+
+    if "fecha_reporte" in df_prep.columns:
+        df_prep["fecha_reporte"] = df_prep["fecha_reporte"].apply(formatear_fecha_legible)
+
+    if "puntuacion" in df_prep.columns:
+        df_prep["puntuacion"] = pd.to_numeric(df_prep["puntuacion"], errors="coerce").round(2)
+
     nombres = {
         "folio": "Folio",
         "ubicacion": "Calle o avenida",
@@ -77,7 +85,7 @@ def mostrar_tabla_baches(df, aplicar_semaforo=False):
         "estado": "Estado actual",
         "nota_estado": "Última actualización",
     }
-    df_mostrado = df.rename(columns=nombres).copy()
+    df_mostrado = df_prep.rename(columns=nombres)
 
     if aplicar_semaforo and "Nivel de prioridad" in df_mostrado.columns:
         st.dataframe(
