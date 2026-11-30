@@ -53,13 +53,19 @@ COLORES_PRIORIDAD_TEXTO = {
     "En revisión": "color: #546E7A; font-weight: 600;",
 }
 
-def estilizar_columna_prioridad(df, columna="Nivel de prioridad"):
-    if columna not in df.columns:
-        return df
-    return df.style.map(
-        lambda val: COLORES_PRIORIDAD_TEXTO.get(str(val), ""),
-        subset=[columna],
-    )
+def estilizar_columna_prioridad(df, columna="Nivel de prioridad", col_puntaje="Índice de urgencia (0–100)"):
+    styler = df.style
+    if columna in df.columns:
+        styler = styler.map(
+            lambda val: COLORES_PRIORIDAD_TEXTO.get(str(val), ""),
+            subset=[columna],
+        )
+    if col_puntaje in df.columns:
+        styler = styler.format(
+            {col_puntaje: lambda val: f"{float(val):.2f}" if pd.notna(val) else ""},
+        )
+    return styler
+
 
 def mostrar_tabla_baches(df, aplicar_semaforo=False):
     df_prep = df.copy()
@@ -87,14 +93,23 @@ def mostrar_tabla_baches(df, aplicar_semaforo=False):
     }
     df_mostrado = df_prep.rename(columns=nombres)
 
-    if aplicar_semaforo and "Nivel de prioridad" in df_mostrado.columns:
+    if aplicar_semaforo:
         st.dataframe(
-            estilizar_columna_prioridad(df_mostrado, "Nivel de prioridad"),
+            estilizar_columna_prioridad(df_mostrado, "Nivel de prioridad", "Índice de urgencia (0–100)"),
             width="stretch",
             hide_index=True,
         )
     else:
-        st.dataframe(df_mostrado, width="stretch", hide_index=True)
+        if "Índice de urgencia (0–100)" in df_mostrado.columns:
+            st.dataframe(
+                df_mostrado.style.format(
+                    {"Índice de urgencia (0–100)": lambda val: f"{float(val):.2f}" if pd.notna(val) else ""}
+                ),
+                width="stretch",
+                hide_index=True,
+            )
+        else:
+            st.dataframe(df_mostrado, width="stretch", hide_index=True)
 
 def formatear_fecha_legible(valor_fecha):
     if not valor_fecha:
