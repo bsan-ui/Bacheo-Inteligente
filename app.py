@@ -1,6 +1,7 @@
 import altair as alt
 import streamlit as st
 import pandas as pd
+import time
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from database.db import init_db
@@ -43,7 +44,11 @@ from analytics.prediccion import (
     estimar_riesgo_72h,
 )
 from models.lista_enlazada import ListaEnlazadaRuta
-from security.auth import verificar_admin
+from security.auth import (
+    auth_esta_configurado,
+    obtener_politica_intentos,
+    verificar_admin,
+)
 
 COLORES_PRIORIDAD_TEXTO = {
     "Emergencia": "color: #C62828; font-weight: 600;",
@@ -164,6 +169,68 @@ def mostrar_resumen_operativo():
     }
     st.dataframe(df_resumen.rename(columns=nombres_resumen), width='stretch', hide_index=True)
 
+def inicializar_estado_auth():
+    st.session_state.setdefault("admin_ok", False)
+    st.session_state.setdefault("intentos_fallidos", 0)
+    st.session_state.setdefault("bloqueado_hasta", 0.0)
+
+
+def cerrar_sesion_admin():
+    st.session_state["admin_ok"] = False
+    st.session_state["admin_usuario"] = ""
+    st.session_state["intentos_fallidos"] = 0
+    st.session_state["bloqueado_hasta"] = 0.0
+    st.rerun()
+
+
+def renderizar_login_admin():
+    inicializar_estado_auth()
+    max_intentos, bloqueo_segundos = obtener_politica_intentos()
+
+    if not auth_esta_configurado():
+        st.error(
+            "El acceso administrativo no está configurado en `st.secrets` (`[auth]`). "
+            "Configura `password_salt` y `password_hash` antes de habilitar el panel."
+        )
+        return
+
+    ahora = time.time()
+    restante = int(round(st.session_state["bloqueado_hasta"] - ahora))
+    bloqueado = restante > 0
+
+    if bloqueado:
+        st.warning(
+            f"Se alcanzó el límite de intentos fallidos. Espera **{restante} s** para volver a intentarlo."
+        )
+
+    with st.form("form_login_admin", clear_on_submit=True):
+        usuario = st.text_input("Usuario")
+        clave = st.text_input("Contraseña", type="password", disabled=bloqueado)
+        enviar = st.form_submit_button("Iniciar sesión", disabled=bloqueado)
+
+    if enviar and not bloqueado:
+        if verificar_admin(usuario, clave):
+            st.session_state["admin_ok"] = True
+            st.session_state["admin_usuario"] = (usuario or "").strip() or "admin"
+            st.session_state["intentos_fallidos"] = 0
+            st.session_state["bloqueado_hasta"] = 0.0
+            st.rerun()
+        else:
+            st.session_state["intentos_fallidos"] += 1
+            fallos = st.session_state["intentos_fallidos"]
+            if fallos >= max_intentos:
+                st.session_state["bloqueado_hasta"] = time.time() + bloqueo_segundos
+                st.session_state["intentos_fallidos"] = 0
+                st.error(
+                    f"Credenciales incorrectas. Acceso bloqueado temporalmente por {bloqueo_segundos} segundos."
+                )
+                st.rerun()
+            else:
+                intentos_restantes = max_intentos - fallos
+                st.error(
+                    f"Usuario o contraseña incorrectos. Intentos restantes antes del bloqueo temporal: {intentos_restantes}."
+                )
+
 
 @st.cache_resource
 def inicializar_sistema():
@@ -184,9 +251,7 @@ if st.session_state.get("admin_ok", False):
     st.sidebar.divider()
     st.sidebar.caption(f"Sesión activa: **{st.session_state.get('admin_usuario', 'admin')}**")
     if st.sidebar.button("Cerrar sesión", key="logout_sidebar"):
-        st.session_state.admin_ok = False
-        st.session_state.admin_usuario = ""
-        st.rerun()
+        cerrar_sesion_admin()
 
 if pagina == "Portal ciudadano":
     tab_crear, tab_consultar, tab_aviso = st.tabs(
@@ -396,27 +461,14 @@ if pagina == "Portal ciudadano":
 else:
     if not st.session_state.get("admin_ok", False):
         st.subheader("Acceso para personal operativo y administradores")
-        with st.form("login_admin"):
-            usuario = st.text_input("Usuario", value="admin")
-            clave = st.text_input("Contraseña", type="password")
-            login = st.form_submit_button("Iniciar sesión")
-            if login:
-                if verificar_admin(usuario, clave):
-                    st.session_state.admin_ok = True
-                    st.session_state.admin_usuario = usuario.strip()
-                    st.rerun()
-                else:
-                    st.error("Usuario o contraseña incorrectos. Inténtalo nuevamente.")
-        st.info("Credenciales de acceso para la demostración: usuario `admin` y contraseña `Demo-2026!`.")
+        renderizar_login_admin()
     else:
         col_titulo, col_salir = st.columns([5, 1])
         with col_titulo:
             st.subheader("Panel de Gestión Vial · Alcaldía Xochimilco")
         with col_salir:
             if st.button("Cerrar sesión", key="logout_top", type="secondary"):
-                st.session_state.admin_ok = False
-                st.session_state.admin_usuario = ""
-                st.rerun()
+                cerrar_sesion_admin()
 
         operador_actual = st.session_state.get("admin_usuario", "admin")
 
