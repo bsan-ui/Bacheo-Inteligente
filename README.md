@@ -154,20 +154,20 @@ Por defecto la aplicación guarda todo en un archivo local `baches.db` (SQLite),
 
 ## Acceso al panel y cierre de sesión
 
-El panel administrativo se protege con usuario y contraseña. **La contraseña no está en el código ni en el repositorio:** solo se guarda su *hash* (PBKDF2-HMAC-SHA256 con 100,000 iteraciones y una sal), que tú configuras fuera de GitHub. **No existe una contraseña por defecto:** si el acceso no está configurado, nadie puede entrar al panel (el portal ciudadano sigue funcionando).
+El panel administrativo se protege con usuario y contraseña. **La contraseña no está en el código ni en el repositorio:** solo se guarda su *hash* (PBKDF2-HMAC-SHA256 con 100,000 iteraciones y una salt), que tú configuras fuera de GitHub. **No existe una contraseña por defecto:** si el acceso no está configurado, nadie puede entrar al panel (el portal ciudadano sigue funcionando).
 
 ### Cómo configurarlo
 
-1. Genera una sal:
+1. Genera una salt:
 
    ```bash
    python -c "import secrets; print(secrets.token_hex(16))"
    ```
 
-2. Calcula el hash de tu contraseña, usando la sal del paso anterior:
+2. Calcula el hash de tu contraseña, usando la salt del paso anterior:
 
    ```bash
-   python -c "import hashlib; print(hashlib.pbkdf2_hmac('sha256', 'MI_CONTRASENA'.encode(), 'LA_SAL_GENERADA'.encode(), 100000).hex())"
+   python -c "import hashlib; print(hashlib.pbkdf2_hmac('sha256', 'MI_CONTRASENA'.encode(), 'SALt_GENERADA'.encode(), 100000).hex())"
    ```
 
 3. Guarda los valores en los secretos de Streamlit (`.streamlit/secrets.toml` en tu computadora, o la sección de secretos de la aplicación en la nube):
@@ -175,7 +175,7 @@ El panel administrativo se protege con usuario y contraseña. **La contraseña n
    ```toml
    [auth]
    admin_user = "admin"
-   password_salt = "LA_SAL_GENERADA"
+   password_salt = "SALt_GENERADA"
    password_hash = "EL_HASH_CALCULADO"
    max_intentos = 5
    bloqueo_segundos = 60
@@ -234,7 +234,7 @@ Para ser honestos, hoy hay cosas que aguantan bien un piloto pequeño pero no un
 
 - **Carga de datos.** La aplicación trae todos los reportes a memoria para armar tablas y gráficas. Con miles de reportes habría que filtrar y paginar desde la base de datos.
 - **Orden de la ruta.** Se arma una lista por colonia con los reportes ya ordenados por urgencia. Para muchas paradas y varias cuadrillas haría falta un algoritmo de optimización de rutas.
-- **Seguridad.** Hoy hay un solo usuario, una contraseña guardada como hash con sal (PBKDF2-SHA256) y un bloqueo temporal por sesión del navegador. Un uso real pediría usuarios individuales, roles, un hash con mayor costo de cómputo o un algoritmo como bcrypt o Argon2, y un límite de intentos controlado desde el servidor.
+- **Seguridad.** Hoy hay un solo usuario, una contraseña guardada como hash con salt (PBKDF2-SHA256) y un bloqueo temporal por sesión del navegador. Un uso real pediría usuarios individuales, roles, un hash con mayor costo de cómputo o un algoritmo como bcrypt o Argon2, y un límite de intentos controlado desde el servidor.
 - **Pruebas automáticas.** Todavía no las hay. Antes de crecer conviene agregarlas, sobre todo para la prioridad, las validaciones y los CSV.
 - **Estimaciones de riesgo.** Son paramétricas y orientativas. Para usarlas en decisiones reales hay que validarlas con datos de la zona.
 
