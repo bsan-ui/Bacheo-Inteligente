@@ -450,7 +450,7 @@ if pagina == "Portal ciudadano":
             **3. Alcance de índices, estimaciones paramétricas y referencias**
 - **Índice de urgencia (0–100):** Indicador paramétrico ponderado según criterios y pesos definidos en el prototipo (incluyendo la regla crítica de emergencia).
 - **Estimación a 72 h, probabilidades y curva de 24 h:** Cálculos paramétricos y numéricos ilustrativos a partir de las entradas del reporte y parámetros del modelo (apoyados en contexto descriptivo de ATUS-INEGI 2025 para Xochimilco); no sustituyen modelos actuariales ni atribuyen causalidad directa por baches.
-- - **Costos y valores referenciales:** Tanto el cálculo de insumos como las referencias de bacheo superficial (400–500 MXN/m², ref. 450 MXN/m²), criterio estructural SOBSE (≥ 10 cm), daño vehicular (~7,000 MXN) y valor esperado ilustrativo NIF C-9 (925 MXN/caso) son orientativos y de análisis, no cifras presupuestales o contables oficiales.
+- **Costos y valores referenciales:** Tanto el cálculo de insumos como las referencias de bacheo superficial (400–500 MXN/m², ref. 450 MXN/m²), criterio estructural SOBSE (≥ 10 cm), daño vehicular (~7,000 MXN) y valor esperado ilustrativo NIF C-9 (925 MXN/caso) son orientativos y de análisis, no cifras presupuestales o contables oficiales.
             """)
 
         st.warning(
