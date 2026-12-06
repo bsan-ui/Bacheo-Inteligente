@@ -302,11 +302,11 @@ if pagina == "Portal ciudadano":
 
         tipo = st.selectbox("Entorno de la vialidad", ["Calle local", "Avenida", "Cruce", "Cerca de escuela/hospital", "No sé"])
         red_hidraulica = st.checkbox("💧 Hay una coladera, fuga de agua o registro de drenaje junto al bache")
-        descripcion = st.text_area("Comentarios adicionales (evita incluir datos personales)", max_chars=600)
+        descripcion = st.text_area("Comentarios adicionales", max_chars=600)
 
-        with st.expander("📄 Consultar Aviso de Privacidad Simplificado y Manejo de Información"):
+        with st.expander("📄 Consultar Aviso de privacidad y manejo de información"):
             st.markdown("""
-            **AVISO DE PRIVACIDAD SIMPLIFICADO (PROTOTIPO ACADÉMICO · CDMX)**
+            **AVISO DE PRIVACIDAD (PROTOTIPO ACADÉMICO · CDMX)**
 
             * **Responsables del tratamiento:** Equipo de investigación estudiantil del proyecto *"Baches Inteligentes — Alcaldía Xochimilco"* (Licenciatura en Ciencia de Datos, Ciudad de México).
             * **Datos recabados:** Exclusivamente información técnica y geográfica de infraestructura vial pública (colonia, calle o avenida, dimensiones estimadas del daño, flujo vehicular y presencia de red hidráulica). **Este sistema no recaba ni requiere datos personales identificables** (nombres, teléfonos, correos, placas o domicilios particulares), en apego al principio de minimización de datos de la legislación vigente en la Ciudad de México.
@@ -369,7 +369,7 @@ if pagina == "Portal ciudadano":
                         "descripcion": desc_final,
                     })
                     st.success(f"¡Reporte registrado con éxito! Conserva tu número de folio para darle seguimiento: **{folio}**")
-                    mostrar_tabla_baches(cargar_baches().head(10))
+                    mostrar_tabla_baches(cargar_baches().head(5))
                 except Exception as exc:
                     st.error(f"Ocurrió un problema al guardar el reporte: {exc}")
 
