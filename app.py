@@ -441,16 +441,16 @@ if pagina == "Portal ciudadano":
             st.markdown("""
             **2. Modelado Matemático y Estructuras**
 - **Cálculo Integral y Ventanas Temporales:** Estima el riesgo acumulado de incidente vial entre las 6:00 y 22:00 h integrando la curva horaria de 24 h, calcula una estimación paramétrica a 72 horas (3 días) y proyecta la probabilidad de expansión del daño a 30 días.
-- **Listas Simplemente Enlazadas:** Organiza las paradas de cada cuadrilla por colonia enlazando cada reporte activo con el siguiente nodo de mayor urgencia (sobre el orden de consulta).
+- **Colas Enlazadas:** Organiza las paradas de cada cuadrilla por colonia enlazando cada reporte activo con el siguiente nodo de mayor urgencia (sobre el orden de consulta).
 - **Inspección Técnica y Material:** En campo, el personal captura medidas reales en centímetros para calcular mezcla asfáltica y costo estimado.
 - **Persistencia Relacional:** Base de datos en la nube con auditoría histórica de estados y reevaluaciones.
             """)
         with col_info3:
-            st.markdown(r"""
+            st.markdown("""
             **3. Alcance de índices, estimaciones paramétricas y referencias**
 - **Índice de urgencia (0–100):** Indicador paramétrico ponderado según criterios y pesos definidos en el prototipo (incluyendo la regla crítica de emergencia).
 - **Estimación a 72 h, probabilidades y curva de 24 h:** Cálculos paramétricos y numéricos ilustrativos a partir de las entradas del reporte y parámetros del modelo (apoyados en contexto descriptivo de ATUS-INEGI 2025 para Xochimilco); no sustituyen modelos actuariales ni atribuyen causalidad directa por baches.
-- **Costos y valores referenciales:** Tanto el cálculo de insumos como las referencias de bacheo superficial ($400–$500 MXN/m², ref. $450/m²), criterio estructural SOBSE ($\ge 10\text{ cm}$), daño vehicular (~$7,000 MXN) y valor esperado ilustrativo NIF C-9 ($925/caso) son orientativos y de análisis, no cifras presupuestales o contables oficiales.
+- - **Costos y valores referenciales:** Tanto el cálculo de insumos como las referencias de bacheo superficial (400–500 MXN/m², ref. 450 MXN/m²), criterio estructural SOBSE (≥ 10 cm), daño vehicular (~7,000 MXN) y valor esperado ilustrativo NIF C-9 (925 MXN/caso) son orientativos y de análisis, no cifras presupuestales o contables oficiales.
             """)
 
         st.warning(
